@@ -26,3 +26,5 @@ gwt-unitCache
 .project
 .classpath
 .settings
+
+settings.xml

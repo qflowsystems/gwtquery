@@ -23,14 +23,14 @@ import com.google.gwt.query.client.builders.JsonFactory;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 
-import elemental.json.JsonObject;
-import elemental.json.impl.JreJsonNull;
+import elemental2.core.JsObject;
+import jsinterop.base.JsPropertyMap;
 
 /**
  * Factory class to create JsonBuilders in the JVM.
  *
  * It uses java.util.reflect.Proxy to implement JsonBuilders
- * and elemental light weight json to handle json data.
+ * and elemental2 light weight json to handle json data.
  */
 public class JsonFactoryJre implements JsonFactory {
 
@@ -40,7 +40,7 @@ public class JsonFactoryJre implements JsonFactory {
    * Since Ajax and Promises are server side compatible, we need to handle
    * Functions in JVM.
    */
-  static class JreJsonFunction extends JreJsonNull {
+  static class JreJsonFunction {
     private final Function function;
 
     public JreJsonFunction(Function f) {
@@ -48,7 +48,7 @@ public class JsonFactoryJre implements JsonFactory {
     }
 
     @Override
-    public String toJson() {
+    public String toString() {
       return function.toString();
     }
 
@@ -58,7 +58,7 @@ public class JsonFactoryJre implements JsonFactory {
   }
 
   @SuppressWarnings("unchecked")
-  public <T> T create(Class<T> clz, JsonObject jso) {
+  public <T> T create(Class<T> clz, JsPropertyMap<Object> jso) {
     InvocationHandler handler = new JsonBuilderHandler(jso);
     return (T) Proxy.newProxyInstance(clz.getClassLoader(), new Class[] {clz}, handler);
   }
@@ -75,7 +75,7 @@ public class JsonFactoryJre implements JsonFactory {
         new Class[] {IsProperties.class}, handler);
   }
 
-  public IsProperties createBinder(JsonObject jso) {
+  public IsProperties createBinder(JsPropertyMap<Object> jso) {
     InvocationHandler handler = new JsonBuilderHandler(jso);
     return (IsProperties) Proxy.newProxyInstance(IsProperties.class.getClassLoader(),
         new Class[] {IsProperties.class}, handler);
